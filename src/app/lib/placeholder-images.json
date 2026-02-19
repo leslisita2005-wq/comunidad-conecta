@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "community-hero",
+      "description": "Happy community neighbors in a park",
+      "imageUrl": "https://picsum.photos/seed/community1/1200/600",
+      "imageHint": "community neighbors"
+    },
+    {
+      "id": "avatar-yulio",
+      "description": "Profile picture for admin user",
+      "imageUrl": "https://picsum.photos/seed/yulio/150/150",
+      "imageHint": "man portrait"
+    }
+  ]
+}
