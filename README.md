@@ -4,27 +4,43 @@
 Sigue estos pasos para obtener tu **URL permanente** y que todos los vecinos puedan usar la aplicación.
 
 ## Paso 1: Subir el código a GitHub
-1. Entra en [GitHub.com](https://github.com) y crea un nuevo repositorio llamado `comunidad-conecta`.
-2. Sube los archivos de este proyecto a ese repositorio.
 
-## Paso 2: Conectar GitHub con Firebase
+### Opción A: Usando la web de GitHub (Más fácil)
+1. Entra en [GitHub.com](https://github.com) e inicia sesión.
+2. Haz clic en el botón **"New"** para crear un nuevo repositorio.
+3. Ponle de nombre `comunidad-conecta` y haz clic en **"Create repository"**.
+4. En la pantalla que aparece, busca el enlace que dice **"uploading an existing file"**.
+5. Arrastra todos los archivos de este proyecto (excepto la carpeta `node_modules` si la tuvieras) al recuadro.
+6. Haz clic en **"Commit changes"**.
+
+### Opción B: Usando la Terminal (Para desarrolladores)
+```bash
+git init
+git add .
+git commit -m "Primer despliegue de Comunidad Conecta"
+git branch -M main
+git remote add origin https://github.com/TU_USUARIO/comunidad-conecta.git
+git push -u origin main
+```
+
+## Paso 2: Conectar GitHub con Firebase App Hosting
 1. Entra en la [Consola de Firebase](https://console.firebase.google.com/).
 2. Selecciona tu proyecto **comunidad-conecta**.
 3. En el menú lateral izquierdo, ve a **Build (Construir) > App Hosting**.
 4. Haz clic en el botón **Get Started (Comenzar)**.
-5. Verás un botón que dice **Connect to GitHub (Conectar a GitHub)**. Haz clic en él.
-   - *Nota: Se abrirá una ventana emergente de GitHub pidiendo permisos. Acepta la instalación de "Google Cloud Build" en tu cuenta.*
-6. Una vez conectado, selecciona tu cuenta de GitHub y luego busca el repositorio `comunidad-conecta` en la lista.
+5. Haz clic en **Connect to GitHub**.
+   - *Se abrirá una ventana de GitHub. Autoriza a Firebase para ver tus repositorios.*
+6. Selecciona tu cuenta y el repositorio `comunidad-conecta`.
 
-## Paso 3: Configuración del Despliegue
-1. Firebase te preguntará por la "Root Directory". Déjalo vacío o pon `/`.
-2. En "App ID", pon un nombre corto (ej. `comunidad-app`).
-3. Haz clic en **Finish and Deploy (Finalizar y Desplegar)**.
+## Paso 3: Configuración y Despliegue
+1. En "Root Directory", déjalo vacío (o pon `/`).
+2. En "App ID", elige un nombre (ej. `comunidad-app`).
+3. Haz clic en **Finish and Deploy**.
 
 ## Paso 4: Tu URL Permanente
-- Firebase empezará a construir tu sitio. Esto tarda unos 3-5 minutos.
-- Al terminar, aparecerá un enlace azul (ej. `https://comunidad-conecta.web.app`). **¡Esa es tu URL!**
+- Firebase empezará a construir tu sitio (tarda unos 3-5 minutos).
+- Al terminar, verás un enlace azul (ej. `https://comunidad-conecta.web.app`). **¡Esa es tu URL oficial!**
 
 ---
-### 💡 Solución para restricciones regionales
-Si tienes problemas con Google Cloud por estar en Venezuela, **App Hosting** es la mejor opción porque Firebase gestiona internamente la infraestructura de computación, evitando a menudo los bloqueos directos de la consola de GCP.
+### 💡 ¿Por qué App Hosting?
+Al usar **App Hosting**, Firebase se encarga de toda la infraestructura necesaria para Next.js de forma automática, lo cual es ideal para evitar bloqueos regionales y asegurar que la app siempre esté disponible.
