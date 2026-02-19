@@ -1,12 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Report } from "@/lib/types";
-import { getReports } from "@/lib/mock-store";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, FileText, Droplets, Zap, Flame, Trash2, AlertCircle } from "lucide-react";
 import Link from "next/link";
@@ -22,23 +20,31 @@ import {
   PieChart,
   Pie
 } from "recharts";
+import { useCollection, useFirestore, useUser } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { Report } from "@/lib/types";
 
 export default function DashboardPage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [reports, setReports] = useState<Report[]>([]);
+  const { user, loading: userLoading } = useUser();
+  const db = useFirestore();
   const router = useRouter();
 
-  useEffect(() => {
-    const saved = localStorage.getItem('user');
-    if (!saved) {
-      router.push('/login');
-    } else {
-      setUser(JSON.parse(saved));
-      setReports(getReports());
-    }
-  }, [router]);
+  const reportsQuery = useMemo(() => {
+    return query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(10));
+  }, [db]);
 
-  if (!user) return null;
+  const { data: reports, loading: reportsLoading } = useCollection<Report>(reportsQuery);
+
+  useEffect(() => {
+    if (!userLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, userLoading, router]);
+
+  if (userLoading || !user) return <div className="flex h-screen items-center justify-center">Cargando...</div>;
+
+  // Mock user role for demo UI consistency until custom claims are added
+  const isAdmin = user.email === 'admin@comunidad.com'; 
 
   const stats = {
     total: reports.length,
@@ -64,20 +70,17 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold font-headline">Panel de Control</h1>
-            <p className="text-muted-foreground">Bienvenido de nuevo, {user.name}.</p>
+            <p className="text-muted-foreground">Bienvenido de nuevo, {user.displayName || user.email}.</p>
           </div>
-          {user.role === 'resident' && (
-            <Link href="/reports/new">
-              <Button className="bg-primary hover:bg-primary/90 text-white font-bold">
-                <PlusCircle className="mr-2 h-4 w-4" /> Crear Reporte
-              </Button>
-            </Link>
-          )}
+          <Link href="/reports/new">
+            <Button className="bg-primary hover:bg-primary/90 text-white font-bold">
+              <PlusCircle className="mr-2 h-4 w-4" /> Crear Reporte
+            </Button>
+          </Link>
         </div>
 
-        {user.role === 'administrator' ? (
+        {isAdmin ? (
           <div className="space-y-8">
-            {/* Stats Grid */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card className="border-none shadow-sm">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -86,7 +89,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{stats.total}</div>
-                  <p className="text-xs text-muted-foreground">+2 desde ayer</p>
+                  <p className="text-xs text-muted-foreground">Desde el inicio</p>
                 </CardContent>
               </Card>
               <Card className="border-none shadow-sm">
@@ -106,22 +109,21 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{stats.resolved}</div>
-                  <p className="text-xs text-muted-foreground">Eficiencia del 85%</p>
+                  <p className="text-xs text-muted-foreground">Casos cerrados</p>
                 </CardContent>
               </Card>
               <Card className="border-none shadow-sm">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Nivel Satisfacción</CardTitle>
-                  <User className="h-4 w-4 text-primary" />
+                  <CardTitle className="text-sm font-medium">Satisfacción</CardTitle>
+                  <PlusCircle className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">4.8/5</div>
-                  <p className="text-xs text-muted-foreground">Basado en encuestas</p>
+                  <p className="text-xs text-muted-foreground">Promedio</p>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Charts Section */}
             <div className="grid gap-4 md:grid-cols-7">
               <Card className="md:col-span-4 border-none shadow-sm">
                 <CardHeader>
@@ -179,15 +181,15 @@ export default function DashboardPage() {
                   </CardTitle>
                </CardHeader>
                <CardContent className="p-6">
-                  {reports.length === 0 ? (
+                  {reportsLoading ? (
+                    <p>Cargando reportes...</p>
+                  ) : reports.length === 0 ? (
                     <div className="text-center py-12">
                       <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
                       <p className="text-muted-foreground">No hay reportes recientes.</p>
-                      {user.role === 'resident' && (
-                        <Link href="/reports/new">
-                          <Button variant="link" className="text-primary mt-2">Crear mi primer reporte</Button>
-                        </Link>
-                      )}
+                      <Link href="/reports/new">
+                        <Button variant="link" className="text-primary mt-2">Crear mi primer reporte</Button>
+                      </Link>
                     </div>
                   ) : (
                     <div className="space-y-4">

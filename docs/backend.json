@@ -1,0 +1,50 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Información del perfil del usuario en la comunidad.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["resident", "administrator", "moderator"] },
+        "avatar": { "type": "string" }
+      },
+      "required": ["id", "name", "role"]
+    },
+    "Report": {
+      "title": "Community Report",
+      "description": "Detalles de una incidencia reportada por un vecino.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "residentName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["water", "gas", "electricity", "garbage", "other"] },
+        "reasoning": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in-progress", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["residentName", "address", "type", "description", "category", "status", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Perfiles de usuario."
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Listado de reportes comunitarios."
+    }
+  }
+}
