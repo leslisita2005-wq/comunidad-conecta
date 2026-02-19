@@ -10,16 +10,29 @@ Sigue estos pasos para obtener tu **URL permanente** y que todos los vecinos pue
 2. Haz clic en el botón **"New"** para crear un nuevo repositorio.
 3. Ponle de nombre `comunidad-conecta` y haz clic en **"Create repository"**.
 4. En la pantalla que aparece, busca el enlace que dice **"uploading an existing file"**.
-5. Arrastra todos los archivos de este proyecto (excepto la carpeta `node_modules` si la tuvieras) al recuadro.
+5. Arrastra todos los archivos de este proyecto al recuadro.
 6. Haz clic en **"Commit changes"**.
 
-### Opción B: Usando la Terminal (Para desarrolladores)
+### Opción B: Usando la Terminal (Comandos Git)
+Abre la terminal en la carpeta de este proyecto y escribe:
+
 ```bash
+# 1. Iniciar Git
 git init
+
+# 2. Agregar todos los archivos
 git add .
+
+# 3. Guardar cambios localmente
 git commit -m "Primer despliegue de Comunidad Conecta"
+
+# 4. Cambiar nombre de la rama a main
 git branch -M main
+
+# 5. Conectar con tu repositorio (Reemplaza TU_USUARIO con tu nombre de GitHub)
 git remote add origin https://github.com/TU_USUARIO/comunidad-conecta.git
+
+# 6. Subir el código
 git push -u origin main
 ```
 
@@ -40,7 +53,3 @@ git push -u origin main
 ## Paso 4: Tu URL Permanente
 - Firebase empezará a construir tu sitio (tarda unos 3-5 minutos).
 - Al terminar, verás un enlace azul (ej. `https://comunidad-conecta.web.app`). **¡Esa es tu URL oficial!**
-
----
-### 💡 ¿Por qué App Hosting?
-Al usar **App Hosting**, Firebase se encarga de toda la infraestructura necesaria para Next.js de forma automática, lo cual es ideal para evitar bloqueos regionales y asegurar que la app siempre esté disponible.
