@@ -3,58 +3,44 @@
 
 Sigue estos pasos para obtener tu **URL permanente** y que todos los vecinos puedan usar la aplicación.
 
-## Paso 1: Subir el código a GitHub
-
-### Opción A: Usando la web de GitHub (La más sencilla)
+## Paso 1: Crear el repositorio en GitHub (CRÍTICO)
 1. Entra en [GitHub.com](https://github.com) e inicia sesión.
-2. Haz clic en el botón **"New"** (Verde) para crear un nuevo repositorio.
-3. Ponle de nombre `comunidad-conecta` y haz clic en **"Create repository"**.
-4. En la pantalla que aparece, busca el enlace que dice **"uploading an existing file"**.
-5. **Arrastra todos los archivos** de este proyecto (excepto carpetas pesadas como .next si existen) al recuadro.
-6. Haz clic en **"Commit changes"**.
+2. Haz clic en el botón **"New"** (Verde) o ve a [github.com/new](https://github.com/new).
+3. **Nombre del repositorio:** `comunidad-conecta`
+4. **IMPORTANTE:** No marques ninguna casilla (ni README, ni .gitignore). Haz clic en **"Create repository"**.
+5. Verás una pantalla con una URL que termina en `.git`. **Cópiala**.
 
-### Opción B: Usando la Terminal (Comandos Git)
-Abre la terminal en la carpeta de este proyecto y escribe estos comandos uno por uno:
+## Paso 2: Subir el código desde la Terminal
+Abre la terminal en la carpeta de este proyecto y escribe estos comandos:
 
 ```bash
-# 1. Iniciar Git en la carpeta
+# 1. Iniciar Git
 git init
 
-# 2. Agregar todos los archivos (¡No olvides el punto!)
+# 2. Agregar archivos
 git add .
 
-# 3. Guardar cambios con un mensaje
-git commit -m "Primer despliegue de Comunidad Conecta"
+# 3. Guardar cambios
+git commit -m "Primer despliegue"
 
-# 4. Cambiar nombre de la rama a main
+# 4. Rama principal
 git branch -M main
 
-# 5. Conectar con tu repositorio 
-# (Copia la URL que te dio GitHub al crear el repo, será algo como https://github.com/TU_USUARIO/comunidad-conecta.git)
-git remote add origin https://github.com/TU_USUARIO/comunidad-conecta.git
+# 5. Conectar (Si te da error "remote origin already exists", escribe primero: git remote remove origin)
+# Sustituye LA_URL_COPIADA por la que copiaste en el Paso 1
+git remote add origin LA_URL_COPIADA
 
-# 6. Subir el código definitivamente
+# 6. Subir código
 git push -u origin main
 ```
 
-## Paso 2: Conectar GitHub con Firebase App Hosting
+## Paso 3: Activar en la Consola de Firebase
 1. Entra en la [Consola de Firebase](https://console.firebase.google.com/).
-2. Selecciona tu proyecto **comunidad-conecta**.
-3. En el menú lateral izquierdo, ve a **Build (Construir) > App Hosting**.
-4. Haz clic en el botón **Get Started (Comenzar)**.
-5. Haz clic en **Connect to GitHub**.
-   - *Se abrirá una ventana de GitHub. Autoriza a Firebase para ver tus repositorios.*
-6. Selecciona tu cuenta y el repositorio `comunidad-conecta`.
-
-## Paso 3: Configuración y Despliegue
-1. En "Root Directory", déjalo vacío (o pon `/`).
-2. En "App ID", elige un nombre (ej. `comunidad-app`).
-3. Haz clic en **Finish and Deploy**.
-
-## Paso 4: Tu URL Permanente
-- Firebase empezará a construir tu sitio (tarda unos 3-5 minutos).
-- Al terminar, verás un enlace azul (ej. `https://comunidad-conecta.web.app`). **¡Esa es tu URL oficial!**
+2. Ve a **Build (Construir) > App Hosting**.
+3. Haz clic en **Get Started** y luego en **Connect to GitHub**.
+4. Selecciona tu repositorio `comunidad-conecta`.
+5. Haz clic en **Finish and Deploy**.
 
 ---
-**¿Cómo saber mi usuario de GitHub?**
-Entra en GitHub.com, haz clic en tu foto (arriba a la derecha) y el nombre que aparece debajo en negrita (o en la URL `github.com/tu-usuario`) es tu nombre de usuario.
+### 💡 ¿Te sale el error "no consigue... .git"?
+Significa que el Paso 1 no se completó o la URL es incorrecta. Asegúrate de haber hecho clic en "Create repository" en la web de GitHub antes de ejecutar los comandos de la terminal.
