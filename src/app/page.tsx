@@ -7,14 +7,17 @@ import Image from "next/image";
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="px-4 lg:px-6 h-14 flex items-center">
+      <header className="px-4 lg:px-6 h-14 flex items-center border-b">
         <Link className="flex items-center justify-center gap-2" href="/">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">CC</div>
           <span className="text-lg font-headline font-bold">Comunidad Conecta</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Link className="text-sm font-medium hover:underline underline-offset-4" href="/login">
+          <Link className="text-sm font-medium hover:text-primary transition-colors py-2" href="/login">
             Iniciar Sesión
+          </Link>
+          <Link href="/register">
+            <Button size="sm" className="bg-primary text-white font-bold">Unirse</Button>
           </Link>
         </nav>
       </header>
@@ -33,9 +36,14 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Link href="/login">
+                  <Link href="/register">
                     <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-12 px-8">
                       Empezar ahora <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link href="/login">
+                    <Button variant="outline" className="h-12 px-8">
+                      Ya tengo cuenta
                     </Button>
                   </Link>
                 </div>
