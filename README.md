@@ -14,16 +14,16 @@ Sigue estos pasos para obtener tu **URL permanente** y que todos los vecinos pue
 6. Haz clic en **"Commit changes"**.
 
 ### Opción B: Usando la Terminal (Comandos Git)
-Abre la terminal en la carpeta de este proyecto y escribe:
+Abre la terminal en la carpeta de este proyecto y escribe estos comandos uno por uno:
 
 ```bash
-# 1. Iniciar Git
+# 1. Iniciar Git en la carpeta
 git init
 
-# 2. Agregar todos los archivos
+# 2. Agregar todos los archivos (¡No olvides el punto!)
 git add .
 
-# 3. Guardar cambios localmente
+# 3. Guardar cambios con un mensaje
 git commit -m "Primer despliegue de Comunidad Conecta"
 
 # 4. Cambiar nombre de la rama a main
@@ -32,7 +32,7 @@ git branch -M main
 # 5. Conectar con tu repositorio (Reemplaza TU_USUARIO con tu nombre de GitHub)
 git remote add origin https://github.com/TU_USUARIO/comunidad-conecta.git
 
-# 6. Subir el código
+# 6. Subir el código definitivamente
 git push -u origin main
 ```
 
