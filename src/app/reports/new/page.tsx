@@ -11,10 +11,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { addReport } from "@/lib/mock-store";
 import { categorizeReport } from "@/ai/flows/categorize-report-flow";
 import { Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { useFirestore, useUser } from "@/firebase";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 export default function NewReportPage() {
   const [formData, setFormData] = useState({
@@ -27,23 +30,23 @@ export default function NewReportPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { user, loading: userLoading } = useUser();
+  const db = useFirestore();
 
   useEffect(() => {
-    const saved = localStorage.getItem('user');
-    if (!saved) {
+    if (!userLoading && !user) {
       router.push('/login');
     }
-  }, [router]);
+  }, [user, userLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      // AI Categorization
       const aiResult = await categorizeReport({ reportDescription: formData.description });
 
-      addReport({
+      const reportData = {
         residentName: formData.name,
         phone: formData.phone,
         address: formData.address,
@@ -51,24 +54,40 @@ export default function NewReportPage() {
         description: formData.description,
         category: aiResult.category,
         reasoning: aiResult.reasoning,
-        status: 'pending'
-      });
+        status: 'pending',
+        userId: user?.uid,
+        createdAt: serverTimestamp()
+      };
+
+      const reportsRef = collection(db, "reports");
+      
+      addDoc(reportsRef, reportData)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: reportsRef.path,
+            operation: 'create',
+            requestResourceData: reportData,
+          } satisfies SecurityRuleContext);
+          errorEmitter.emit('permission-error', permissionError);
+        });
 
       toast({
         title: "Reporte enviado",
-        description: "Tu reporte ha sido recibido y categorizado como " + aiResult.category + ".",
+        description: "Tu reporte ha sido recibido y categorizado automáticamente.",
       });
       router.push('/dashboard');
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Hubo un problema al enviar tu reporte.",
+        description: "Hubo un problema al procesar tu reporte.",
       });
     } finally {
       setLoading(false);
     }
   };
+
+  if (userLoading) return <div className="flex h-screen items-center justify-center">Cargando...</div>;
 
   return (
     <div className="min-h-screen bg-background pb-12">

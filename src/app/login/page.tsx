@@ -7,40 +7,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { validateLogin } from "@/lib/mock-store";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { useAuth } from "@/firebase";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    // Simulate delay
-    setTimeout(() => {
-      const user = validateLogin(username, password);
-      if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
-        toast({
-          title: "Bienvenido",
-          description: `Has iniciado sesión como ${user.name}.`,
-        });
-        router.push('/dashboard');
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Error de autenticación",
-          description: "Usuario o contraseña incorrectos.",
-        });
-        setLoading(false);
-      }
-    }, 800);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Bienvenido",
+        description: "Has iniciado sesión correctamente.",
+      });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error de autenticación",
+        description: "Credenciales incorrectas o problema de conexión.",
+      });
+      setLoading(false);
+    }
   };
 
   return (
@@ -50,19 +48,20 @@ export default function LoginPage() {
           <div className="mx-auto w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl mb-4">CC</div>
           <CardTitle className="text-2xl font-headline">Iniciar Sesión</CardTitle>
           <CardDescription>
-            Ingresa tus credenciales para acceder a la plataforma.
+            Ingresa tu correo para acceder a la plataforma.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Usuario</Label>
+              <Label htmlFor="email">Correo Electrónico</Label>
               <Input 
-                id="username" 
-                placeholder="yulio" 
+                id="email" 
+                type="email"
+                placeholder="usuario@ejemplo.com" 
                 required 
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -77,9 +76,6 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-            </div>
-            <div className="bg-muted p-3 rounded-md text-xs text-muted-foreground">
-              <p><strong>Usuario de prueba:</strong> yulio / 123456 (Admin)</p>
             </div>
           </CardContent>
           <CardFooter>
